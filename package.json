@@ -1,0 +1,30 @@
+{
+  "name": "asyed-auto",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Full dealership management suite for Asyed Auto",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "test": "turbo test",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
+    "db:migrate": "turbo db:migrate --filter=@asyed-auto/database",
+    "db:generate": "turbo db:generate --filter=@asyed-auto/database",
+    "db:studio": "turbo db:studio --filter=@asyed-auto/database",
+    "db:seed": "turbo db:seed --filter=@asyed-auto/database",
+    "clean": "turbo clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0",
+    "prettier": "^3.2.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "packageManager": "pnpm@10.33.0"
+}
