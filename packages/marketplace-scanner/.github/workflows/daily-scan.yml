@@ -1,0 +1,217 @@
+name: daily-vehicle-scan
+
+# Splits the daily crawl into six density-balanced segments (three within "am",
+# three within "pm" — see config/models.json's segment field and
+# scripts/balance-segments.mjs) instead of one big am/pm split, so no single
+# cron does most of the scraping and the schedule doesn't read as one obvious
+# fixed pattern. The am group anchors at 6:00 Toronto and the pm group at
+# 22:00 Toronto, segments staggered 75 minutes apart so serialized runs
+# (concurrency group below) don't pile up. Nominal Toronto local times
+# (currently EDT, UTC-4):
+#   am1 06:00, am2 07:15, am3 08:30, pm1 22:00, pm2 23:15, pm3 00:30 (+1d)
+# Each cron below is scheduled 20 minutes BEFORE its nominal UTC time; the first
+# job step sleeps a random 0-2400s on schedule triggers only, landing the actual
+# scan start uniformly within nominal +/- 20 minutes ("fuzzy" start) so run times
+# aren't byte-for-byte identical day to day. GitHub also delays cron fires by up
+# to ~an hour under load and sometimes skips them outright — scan-watchdog.yml
+# checks ~100 minutes after each nominal and re-dispatches any segment whose run
+# never appeared (or whose runs all failed).
+# NOTE: cron times below are UTC. Toronto is UTC-4 during EDT (summer) but UTC-5
+# during EST (winter) — nominal local times will drift an hour later once DST
+# ends. Not corrected automatically; revisit around the DST changeover if exact
+# local times matter.
+# Each run: hydrate local SQLite from Cloudflare D1 (durable store) -> scan the
+# segment across Kijiji + AutoTrader -> run the dedupe/entity-resolution pass ->
+# push only the changed rows back to D1. Nothing is ever overwritten wholesale.
+# RETIRED AS THE SCHEDULED HOST (2026-07-24). GitHub Actions began refusing every
+# job on billing ("recent account payments have failed or your spending limit needs
+# to be increased"), and the scan moved to this machine — see
+# kijiji-vehicle-scanner/docs/scheduling.md and scripts/launchd/. The six schedule
+# crons above this line were removed so a future `gh workflow enable` cannot silently
+# resurrect a second scheduler running against the same D1 database. The workflow is
+# kept, dispatch-only, as a break-glass fallback if Actions billing is ever restored.
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Scan scope: a full group (am/pm) or a single density-balanced segment'
+        type: choice
+        options: [am, pm, am1, am2, am3, pm1, pm2, pm3]
+        default: pm
+      smoke:
+        description: 'Smoke run (few models/pages)'
+        type: boolean
+        default: false
+      max_age_days:
+        description: 'Freshness cutoff in days (blank = full deep crawl, same as scheduled runs)'
+        type: string
+        default: ''
+
+# Serialize only same-segment runs (repeats of am1, or am1's watchdog retry, etc.)
+# so two runs of the SAME segment can never hydrate and push the same logical D1
+# state concurrently. Different segments scan disjoint model sets (see
+# config/models.json's segment field) and are safe to run at the same time —
+# each writes/dedupes/pushes only its own new listings, and the D1 push retry
+# logic (d1-push) absorbs any transient write contention between concurrent
+# pushes. This is what makes "4 parallel AM runs" possible instead of 3
+# serialized ~1-2h runs.
+concurrency:
+  group: kijiji-d1-sync-${{ github.event.inputs.scope || (github.event.schedule == '40 9 * * *' && 'am1') || (github.event.schedule == '55 10 * * *' && 'am2') || (github.event.schedule == '10 12 * * *' && 'am3') || (github.event.schedule == '40 1 * * *' && 'pm1') || (github.event.schedule == '55 2 * * *' && 'pm2') || (github.event.schedule == '10 4 * * *' && 'pm3') || 'unknown' }}
+  cancel-in-progress: false
+
+# contents: write lets the raw-archive step attach payload archives to GitHub
+# Releases (the free, permanent cold store for raw scrape JSON that no longer
+# syncs to D1).
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    defaults:
+      run:
+        working-directory: kijiji-vehicle-scanner
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Wrangler
+        run: npm install -g wrangler@4
+
+      # Only fuzz scheduled runs — a manual workflow_dispatch should start right
+      # away. Draws uniformly from [0, 2400)s so the actual start lands anywhere
+      # in nominal +/- 20 minutes.
+      - name: Fuzzy start delay
+        if: github.event_name == 'schedule'
+        run: |
+          DELAY=$(( RANDOM % 2401 ))
+          echo "Sleeping ${DELAY}s to fuzz the scan start time"
+          sleep "$DELAY"
+
+      - name: Resolve scan scope
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SCOPE="${{ github.event.inputs.scope }}"
+          else
+            case "${{ github.event.schedule }}" in
+              '40 9 * * *')  SCOPE="am1" ;;  # 06:00 Toronto nominal
+              '55 10 * * *') SCOPE="am2" ;;  # 07:15 Toronto nominal
+              '10 12 * * *') SCOPE="am3" ;;  # 08:30 Toronto nominal
+              '40 1 * * *')  SCOPE="pm1" ;;  # 22:00 Toronto nominal
+              '55 2 * * *')  SCOPE="pm2" ;;  # 23:15 Toronto nominal
+              '10 4 * * *')  SCOPE="pm3" ;;  # 00:30 (+1d) Toronto nominal
+              *) echo "Unrecognized schedule: ${{ github.event.schedule }}" >&2; exit 1 ;;
+            esac
+          fi
+          echo "scope=$SCOPE" >> "$GITHUB_OUTPUT"
+          # am/pm are full groups (superset of their 3 segments); anything else
+          # (am1..pm3) is a single density-balanced segment.
+          if [ "$SCOPE" = "am" ] || [ "$SCOPE" = "pm" ]; then
+            echo "flag=--group $SCOPE" >> "$GITHUB_OUTPUT"
+          else
+            echo "flag=--segment $SCOPE" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Hydrate local DB from D1
+        run: node src/cli.js d1-pull
+
+      - name: Capture sync watermark
+        id: since
+        run: echo "ts=$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" >> "$GITHUB_OUTPUT"
+
+      # Slightly under the job's 330-minute timeout so a scan that runs long
+      # still leaves time for the salvage steps below (dedupe, D1 push,
+      # artifact upload) to run against whatever local progress exists.
+      - name: Scan (${{ steps.scope.outputs.scope }})
+        timeout-minutes: 315
+        run: |
+          ARGS="${{ steps.scope.outputs.flag }}"
+          if [ "${{ github.event.inputs.smoke }}" = "true" ]; then
+            ARGS="$ARGS --smoke"
+          fi
+          if [ -n "${{ github.event.inputs.max_age_days }}" ]; then
+            ARGS="$ARGS --max-age-days ${{ github.event.inputs.max_age_days }}"
+          fi
+          node src/cli.js scan $ARGS
+
+      # `if: always()` so a scan step that failed or timed out (see the
+      # per-step timeout above) still gets whatever it managed to write
+      # deduped and pushed, instead of losing the whole run's progress.
+      # Guarded on the local DB actually existing — if hydrate itself never
+      # got that far, there's nothing to dedupe/push.
+      - name: Deduplicate (entity resolution)
+        if: always()
+        run: |
+          if [ -f data/kijiji.sqlite ]; then
+            node src/cli.js dedupe
+          else
+            echo "No local DB found — skipping dedupe"
+          fi
+
+      - name: Push deltas to D1
+        if: always()
+        run: |
+          if [ -f data/kijiji.sqlite ]; then
+            node src/cli.js d1-push --since "${{ steps.since.outputs.ts }}"
+          else
+            echo "No local DB found — skipping push"
+          fi
+
+      # Raw scrape payloads (raw_search_json / raw_detail_json /
+      # description_html) are deliberately NOT synced to D1 to stay under the
+      # free-tier 5GB cap. This runner's local DB is their only copy, so
+      # archive this run's payloads to a monthly GitHub Release (free,
+      # permanent) before the runner is destroyed.
+      - name: Archive raw payloads to GitHub Release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f data/kijiji.sqlite ]; then
+            echo "No local DB found — skipping raw archive"
+            exit 0
+          fi
+          node src/cli.js raw-archive --since "${{ steps.since.outputs.ts }}" | tee raw-archive.json
+          FILE=$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('raw-archive.json','utf8')).outPath || '')")
+          if [ -z "$FILE" ]; then
+            echo "No changed payloads to archive"
+            exit 0
+          fi
+          TAG="raw-archive-$(date -u +%Y-%m)"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "Raw payload archive $(date -u +%Y-%m)" \
+              --notes "Gzipped NDJSON of raw scrape payloads (raw_search_json, raw_detail_json, description_html) per run. These columns are excluded from the D1 sync; this release is their durable home." \
+              --latest=false
+          DEST="raw-${{ steps.scope.outputs.scope }}-${{ github.run_id }}.ndjson.gz"
+          cp "$FILE" "$DEST"
+          gh release upload "$TAG" "$DEST"
+          echo "Uploaded $DEST to release $TAG"
+
+      # Last-resort cache: if the run failed even after the salvage push
+      # above (e.g. D1/wrangler itself was unreachable), keep the raw local
+      # SQLite file around briefly so progress isn't lost outright.
+      - name: Upload DB salvage artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salvage-db-${{ steps.scope.outputs.scope }}-${{ github.run_id }}
+          path: kijiji-vehicle-scanner/data/kijiji.sqlite
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-${{ steps.scope.outputs.scope }}-${{ github.run_id }}
+          path: |
+            kijiji-vehicle-scanner/out/
+          retention-days: 30

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "currency": "CAD",
+  "signals": [
+    {
+      "key": "brakes",
+      "cost_cents": 120000,
+      "patterns": ["needs brakes", "brakes need", "brake job", "brake warning"],
+      "negations": ["new brakes", "brakes replaced", "no brake issues"]
+    },
+    {
+      "key": "tires",
+      "cost_cents": 100000,
+      "patterns": ["needs tires", "tires need", "tires needed", "worn tires", "bald tires"],
+      "negations": ["new tires", "tires replaced", "good tires"]
+    },
+    {
+      "key": "battery",
+      "cost_cents": 25000,
+      "patterns": ["needs battery", "battery needs", "dead battery", "battery warning"],
+      "negations": ["new battery", "battery replaced"]
+    },
+    {
+      "key": "windshield",
+      "cost_cents": 60000,
+      "patterns": ["cracked windshield", "windshield crack", "needs windshield"],
+      "negations": ["new windshield", "windshield replaced", "no windshield cracks"]
+    },
+    {
+      "key": "rust",
+      "cost_cents": 250000,
+      "patterns": ["rust repair", "rust spots", "surface rust", "rust on", "rust around"],
+      "negations": ["no rust", "rust free", "rustproofed", "rust proofed"]
+    },
+    {
+      "key": "check_engine",
+      "cost_cents": 180000,
+      "patterns": ["check engine light", "engine light on", "cel on"],
+      "negations": ["no check engine light", "check engine light is off"]
+    },
+    {
+      "key": "accident_body",
+      "cost_cents": 200000,
+      "patterns": ["accident history", "previous accident", "body damage", "needs body work", "dent repair"],
+      "negations": ["no accidents", "accident free", "no body damage", "body work completed"]
+    },
+    {
+      "key": "air_conditioning",
+      "cost_cents": 120000,
+      "patterns": ["ac not working", "a/c not working", "needs ac", "air conditioning not working"],
+      "negations": ["ac works", "a/c works", "air conditioning works"]
+    }
+  ]
+}

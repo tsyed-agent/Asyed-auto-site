@@ -1,0 +1,15 @@
+node_modules/
+data/cache.json
+data/cache.json.tmp
+data/*.corrupt.*
+data/*.sqlite
+data/*.sqlite-*
+out/*
+!out/verification/
+out/verification/*
+!out/verification/phase*/
+out/verification/phase*/*
+!out/verification/phase*/SUMMARY.md
+!out/verification/DONE.md
+*.log
+.DS_Store

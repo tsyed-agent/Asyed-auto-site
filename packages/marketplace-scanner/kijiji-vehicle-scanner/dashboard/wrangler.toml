@@ -1,0 +1,13 @@
+# Live market dashboard — separate Worker, same D1 database as the scanner.
+name = "kijiji-market-dashboard"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+rules = [
+  { type = "Text", globs = ["**/*.html"], fallthrough = true },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kijiji-scanner"
+database_id = "83eb7d55-e38d-4b64-b46a-2e6746b24691"
