@@ -1,0 +1,32 @@
+{
+  "name": "kijiji-vehicle-scanner",
+  "version": "1.0.0",
+  "description": "Multi-source vehicle scanner (Kijiji + AutoTrader + optional Facebook) with private-seller default, SQLite store, and stream API",
+  "type": "module",
+  "main": "src/cli.js",
+  "bin": {
+    "kijiji-scan": "src/cli.js"
+  },
+  "scripts": {
+    "scan": "node src/cli.js scan",
+    "scan:smoke": "node src/cli.js scan --smoke --max-details 12",
+    "export": "node src/cli.js export",
+    "archive": "node src/cli.js archive",
+    "api": "node src/cli.js api --port 8787",
+    "report": "node src/cli.js report",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "keywords": [
+    "kijiji",
+    "vehicles",
+    "scanner",
+    "toronto"
+  ],
+  "dependencies": {
+    "undici": "^7.29.0"
+  }
+}

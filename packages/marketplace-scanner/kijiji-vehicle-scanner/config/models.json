@@ -1,0 +1,125 @@
+{
+  "defaults": {
+    "year_min": 2005,
+    "year_max": 2022,
+    "max_km": 300000,
+    "min_price": 3000,
+    "max_price": 80000,
+    "location_id": "toronto_gta",
+    "year_bucket_size": 4,
+    "broad_pages": 0,
+    "deep_pages": 0,
+    "request_delay_ms": 400,
+    "request_jitter_ms": 250,
+    "detail_request_delay_ms": 0,
+    "detail_request_jitter_ms": 50,
+    "max_wall_ms": 18000000,
+    "max_search_pages": 100,
+    "max_requests": 20000,
+    "max_detail_fetches": 0,
+    "detail_refresh_hours": 168,
+    "max_age_days": 0,
+    "checkpoint_push_minutes": 0,
+    "task_reuse_hours": 8,
+    "exclude_dealers": false,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+  },
+  "sources": {
+    "kijiji": { "enabled": true },
+    "autotrader": {
+      "enabled": true,
+      "base_url": "https://www.autotrader.ca",
+      "path_template": "/cars/{make}/{model}/reg_on/cit_toronto/ot_used",
+      "query": "inMarket=advancedSearch&zipr=150",
+      "pages": 0,
+      "smoke_pages": 1
+    },
+    "facebook": {
+      "enabled": false,
+      "location": "Toronto, Ontario",
+      "radius_km": 100,
+      "min_price": 3000,
+      "max_price": 8000,
+      "max_km": 200000,
+      "max_pages": 100,
+      "note": "Enable on OpenClaw only after SMARTPROXY_URL is configured; proxy setup fails closed."
+    }
+  },
+  "locations": {
+    "toronto_gta": {
+      "name": "Toronto / GTA",
+      "searches": [
+        {
+          "label": "city_of_toronto",
+          "path_template": "/b-cars-trucks/city-of-toronto/{slug}/page-{page}/k0c174l1700273",
+          "query": "address=Toronto%2C+ON&ll=43.653226%2C-79.383184&radius=150.0"
+        },
+        {
+          "label": "gta",
+          "path_template": "/b-cars-trucks/gta-greater-toronto-area/{slug}/page-{page}/k0c174l1700272",
+          "query": ""
+        }
+      ]
+    }
+  },
+  "models": [
+    { "make": "Honda", "model": "Civic", "query": "Honda Civic", "group": "am", "segment": "am3", "years": [2005, 2022], "priority": 1 },
+    { "make": "Honda", "model": "CR-V", "query": "Honda CR-V", "group": "am", "segment": "am2", "aliases": ["CRV", "CR V"], "years": [2005, 2022], "priority": 1 },
+    { "make": "Honda", "model": "Accord", "query": "Honda Accord", "group": "am", "segment": "am1", "years": [2005, 2022], "priority": 2 },
+    { "make": "Toyota", "model": "Corolla", "query": "Toyota Corolla", "group": "am", "segment": "am3", "years": [2005, 2022], "priority": 1 },
+    { "make": "Toyota", "model": "RAV4", "query": "Toyota RAV4", "group": "am", "segment": "am3", "aliases": ["RAV 4"], "at_model": "RAV-4", "years": [2005, 2022], "priority": 1 },
+    { "make": "Toyota", "model": "Camry", "query": "Toyota Camry", "group": "am", "segment": "am3", "years": [2005, 2022], "priority": 2 },
+    { "make": "Mazda", "model": "3", "query": "Mazda 3", "group": "am", "segment": "am2", "years": [2005, 2022], "priority": 1 },
+    { "make": "Mazda", "model": "CX-5", "query": "Mazda CX-5", "group": "am", "segment": "am1", "aliases": ["CX5", "CX 5"], "years": [2013, 2022], "priority": 1 },
+    { "make": "Hyundai", "model": "Elantra", "query": "Hyundai Elantra", "group": "am", "segment": "am1", "years": [2005, 2022], "priority": 2 },
+    { "make": "Hyundai", "model": "Tucson", "query": "Hyundai Tucson", "group": "am", "segment": "am1", "years": [2005, 2022], "priority": 2 },
+    { "make": "Nissan", "model": "Rogue", "query": "Nissan Rogue", "group": "am", "segment": "am2", "years": [2008, 2022], "priority": 2 },
+    { "make": "Nissan", "model": "Sentra", "query": "Nissan Sentra", "group": "am", "segment": "am2", "years": [2005, 2022], "priority": 3 },
+    { "make": "Ford", "model": "Escape", "query": "Ford Escape", "group": "am", "segment": "am2", "years": [2005, 2022], "priority": 2 },
+    { "make": "Chevrolet", "model": "Equinox", "query": "Chevrolet Equinox", "group": "am", "segment": "am1", "years": [2005, 2022], "priority": 2 },
+    { "make": "Volkswagen", "model": "Jetta", "query": "Volkswagen Jetta", "group": "am", "segment": "am3", "years": [2005, 2022], "priority": 3 },
+    { "make": "Subaru", "model": "Forester", "query": "Subaru Forester", "group": "am", "segment": "am2", "years": [2005, 2022], "priority": 3 },
+    { "make": "Kia", "model": "Forte", "query": "Kia Forte", "group": "am", "segment": "am3", "years": [2010, 2022], "priority": 3 },
+    { "make": "Ford", "model": "Fusion", "query": "Ford Fusion", "group": "am", "segment": "am1", "years": [2006, 2020], "priority": 2 },
+    { "make": "Ford", "model": "Focus", "query": "Ford Focus", "group": "am", "segment": "am2", "years": [2005, 2018], "priority": 2 },
+    { "make": "Subaru", "model": "Crosstrek", "query": "Subaru Crosstrek", "group": "am", "segment": "am2", "aliases": ["XV Crosstrek"], "years": [2013, 2022], "priority": 1 },
+    { "make": "Subaru", "model": "Impreza", "query": "Subaru Impreza", "group": "am", "segment": "am2", "years": [2005, 2022], "priority": 2 },
+    { "make": "Toyota", "model": "Prius", "query": "Toyota Prius", "group": "am", "segment": "am3", "aliases": ["Prius V", "Prius C"], "years": [2005, 2022], "priority": 2 },
+    { "make": "Toyota", "model": "Yaris", "query": "Toyota Yaris", "group": "am", "segment": "am3", "years": [2006, 2022], "priority": 2 },
+    { "make": "Honda", "model": "Fit", "query": "Honda Fit", "group": "am", "segment": "am1", "years": [2007, 2020], "priority": 2 },
+    { "make": "Acura", "model": "ILX", "query": "Acura ILX", "group": "am", "segment": "am1", "years": [2013, 2022], "priority": 2 },
+    { "make": "Mazda", "model": "CX-7", "query": "Mazda CX-7", "group": "am", "segment": "am1", "aliases": ["CX7", "CX 7"], "years": [2007, 2012], "priority": 3 },
+    { "make": "Dodge", "model": "Grand Caravan", "query": "Dodge Grand Caravan", "group": "am", "segment": "am1", "aliases": ["Grand Caravan", "Caravan"], "years": [2005, 2020], "priority": 1 },
+    { "make": "BMW", "model": "X1", "query": "BMW X1", "group": "am", "segment": "am2", "aliases": ["X1 xDrive28i"], "years": [2012, 2022], "priority": 2 },
+    { "make": "Infiniti", "model": "G37", "query": "Infiniti G37", "group": "am", "segment": "am2", "aliases": ["G37x"], "years": [2008, 2013], "priority": 2 },
+    { "make": "Kia", "model": "Soul", "query": "Kia Soul", "group": "am", "segment": "am3", "years": [2010, 2022], "priority": 2 },
+
+    { "make": "Honda", "model": "HR-V", "query": "Honda HR-V", "group": "pm", "segment": "pm1", "aliases": ["HRV", "HR V"], "years": [2016, 2022], "priority": 2 },
+    { "make": "Honda", "model": "Odyssey", "query": "Honda Odyssey", "group": "pm", "segment": "pm2", "years": [2005, 2022], "priority": 3 },
+    { "make": "Mazda", "model": "CX-3", "query": "Mazda CX-3", "group": "pm", "segment": "pm3", "aliases": ["CX3", "CX 3"], "years": [2016, 2022], "priority": 3 },
+    { "make": "Mazda", "model": "6", "query": "Mazda 6", "group": "pm", "segment": "pm3", "years": [2005, 2021], "priority": 3 },
+    { "make": "Hyundai", "model": "Santa Fe", "query": "Hyundai Santa Fe", "group": "pm", "segment": "pm3", "years": [2005, 2022], "priority": 2 },
+    { "make": "Hyundai", "model": "Sonata", "query": "Hyundai Sonata", "group": "pm", "segment": "pm2", "years": [2005, 2022], "priority": 3 },
+    { "make": "Hyundai", "model": "Kona", "query": "Hyundai Kona", "group": "pm", "segment": "pm3", "years": [2018, 2022], "priority": 3 },
+    { "make": "Nissan", "model": "Altima", "query": "Nissan Altima", "group": "pm", "segment": "pm3", "years": [2005, 2022], "priority": 3 },
+    { "make": "Nissan", "model": "Qashqai", "query": "Nissan Qashqai", "group": "pm", "segment": "pm3", "years": [2017, 2022], "priority": 3 },
+    { "make": "Ford", "model": "Edge", "query": "Ford Edge", "group": "pm", "segment": "pm1", "years": [2007, 2022], "priority": 3 },
+    { "make": "Chevrolet", "model": "Cruze", "query": "Chevrolet Cruze", "group": "pm", "segment": "pm1", "years": [2011, 2019], "priority": 3 },
+    { "make": "Volkswagen", "model": "Tiguan", "query": "Volkswagen Tiguan", "group": "pm", "segment": "pm3", "years": [2009, 2022], "priority": 3 },
+    { "make": "Subaru", "model": "Outback", "query": "Subaru Outback", "group": "pm", "segment": "pm3", "years": [2005, 2022], "priority": 3 },
+    { "make": "Kia", "model": "Sportage", "query": "Kia Sportage", "group": "pm", "segment": "pm1", "years": [2005, 2022], "priority": 3 },
+    { "make": "Kia", "model": "Sorento", "query": "Kia Sorento", "group": "pm", "segment": "pm2", "years": [2005, 2022], "priority": 3 },
+    { "make": "Toyota", "model": "Sienna", "query": "Toyota Sienna", "group": "pm", "segment": "pm2", "years": [2005, 2022], "priority": 2 },
+    { "make": "Lexus", "model": "RX 350", "query": "Lexus RX 350", "group": "pm", "segment": "pm3", "aliases": ["RX350", "RX 450h"], "years": [2007, 2022], "priority": 2 },
+    { "make": "Lexus", "model": "IS 250", "query": "Lexus IS 250", "group": "pm", "segment": "pm3", "aliases": ["IS250", "IS300", "IS350"], "years": [2006, 2022], "priority": 2 },
+    { "make": "Lexus", "model": "NX 200t", "query": "Lexus NX 200t", "group": "pm", "segment": "pm3", "aliases": ["NX200t", "NX300"], "years": [2015, 2022], "priority": 2 },
+    { "make": "Lexus", "model": "ES 350", "query": "Lexus ES 350", "group": "pm", "segment": "pm2", "aliases": ["ES350"], "years": [2007, 2022], "priority": 2 },
+    { "make": "Acura", "model": "RDX", "query": "Acura RDX", "group": "pm", "segment": "pm2", "years": [2007, 2022], "priority": 2 },
+    { "make": "Acura", "model": "MDX", "query": "Acura MDX", "group": "pm", "segment": "pm2", "years": [2005, 2022], "priority": 2 },
+    { "make": "Acura", "model": "TLX", "query": "Acura TLX", "group": "pm", "segment": "pm2", "years": [2015, 2022], "priority": 2 },
+    { "make": "Mazda", "model": "CX-9", "query": "Mazda CX-9", "group": "pm", "segment": "pm3", "aliases": ["CX9", "CX 9"], "years": [2007, 2022], "priority": 2 },
+    { "make": "BMW", "model": "X3", "query": "BMW X3", "group": "pm", "segment": "pm3", "aliases": ["X3 xDrive28i", "X3 xDrive30i"], "years": [2005, 2022], "priority": 2 },
+    { "make": "Infiniti", "model": "Q50", "query": "Infiniti Q50", "group": "pm", "segment": "pm3", "aliases": ["Q50 3.0t", "Q50 3.7"], "years": [2014, 2022], "priority": 2 },
+    { "make": "Infiniti", "model": "QX50", "query": "Infiniti QX50", "group": "pm", "segment": "pm1", "aliases": ["EX35", "QX 50"], "years": [2008, 2022], "priority": 2 }
+  ]
+}

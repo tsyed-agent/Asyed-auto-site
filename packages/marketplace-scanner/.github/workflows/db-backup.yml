@@ -1,0 +1,58 @@
+name: monthly-db-backup
+
+# Free, permanent point-in-time backups of the Cloudflare D1 database: a full
+# `wrangler d1 export` (schema + data), gzipped and attached to a GitHub
+# Release. Complements the per-run raw payload archives in daily-scan.yml —
+# together they mean nothing is ever lost even at D1's free tier, and no
+# manual downloading is ever needed.
+# Schedule retired 2026-07-24 with the move off GitHub Actions (billing). The monthly
+# backup now runs from this machine via scripts/launchd/ — see docs/scheduling.md.
+# Kept dispatch-only as a break-glass fallback.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kijiji-d1-sync
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: kijiji-vehicle-scanner
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Wrangler
+        run: npm install -g wrangler@4
+
+      - name: Export D1 database
+        run: wrangler d1 export kijiji-scanner --remote --output d1-full.sql
+
+      - name: Compress export
+        run: gzip -9 d1-full.sql
+
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          STAMP=$(date -u +%Y-%m-%d)
+          TAG="db-backup-$STAMP"
+          DEST="kijiji-scanner-d1-$STAMP.sql.gz"
+          mv d1-full.sql.gz "$DEST"
+          gh release create "$TAG" --title "D1 backup $STAMP" \
+            --notes "Full point-in-time export of the kijiji-scanner D1 database (schema + data). Restore with: gunzip + wrangler d1 execute kijiji-scanner --remote --file=<file>.sql" \
+            --latest=false "$DEST"
+          echo "Uploaded $DEST to release $TAG"
