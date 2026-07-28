@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--config",
+        "kijiji-vehicle-scanner/dashboard/wrangler.toml",
+        "--remote",
+        "--port",
+        "8800"
+      ],
+      "port": 8800
+    }
+  ]
+}
