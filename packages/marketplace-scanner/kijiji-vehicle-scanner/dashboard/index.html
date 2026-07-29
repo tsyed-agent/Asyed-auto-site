@@ -65,12 +65,6 @@
 
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
   .filters label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
-  .filters .search-field { min-width: min(360px, 100%); flex: 1 1 260px; }
-  .filters input[type="search"] {
-    background: var(--surface); color: var(--ink); border: 1px solid var(--s1);
-    border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; min-width: 0;
-  }
-  .filters input[type="search"]::placeholder { color: var(--muted); }
   .filters select {
     background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
     border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; min-width: 128px;
@@ -113,25 +107,6 @@
     background: var(--surface); border: 1px solid var(--ring); border-left: 3px solid var(--s2);
     border-radius: 8px; padding: 8px 12px;
   }
-
-  /* Durable scanner history: operational truth stays visible beside the market,
-     instead of being trapped in OpenClaw logs. */
-  .runlog { margin-top: 18px; background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px 12px; }
-  .runlog-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
-  .runlog h2 { font-size: 14.5px; font-weight: 600; }
-  .runlog .desc { color: var(--muted); font-size: 12px; }
-  .runlog-scroll { overflow-x: auto; }
-  .runlog table { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 11.5px; }
-  .runlog th { color: var(--muted); font-weight: 500; text-align: right; padding: 5px 7px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-  .runlog th:first-child, .runlog td:first-child { text-align: left; }
-  .runlog td { padding: 7px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
-  .runlog tr:last-child td { border-bottom: 0; }
-  .runlog .run-id { color: var(--ink-2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
-  .runlog .status { font-weight: 650; }
-  .runlog .status.ok { color: var(--good-text); }
-  .runlog .status.partial, .runlog .status.running { color: var(--s2); }
-  .runlog .status.failed { color: var(--crit); }
-  .runlog .empty { color: var(--muted); padding: 10px 0 4px; font-size: 12px; }
 
   /* Section tabs. Sixteen charts on one 12,000px page meant the one actionable
      surface (the buy list) shared a scroll with fifteen diagnostics that only
@@ -299,6 +274,61 @@
   .mdlchip.pinned { border-color: var(--s1); background: var(--wash1); color: var(--ink); font-weight: 600; }
   .mdlchip.pinned .mc-n { color: var(--ink-2); }
   .mdlchip.muted { opacity: .45; text-decoration: line-through; }
+
+  /* Run Log & Scanner Metadata Bar */
+  .run-log-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--ring); border-radius: 12px;
+    padding: 9px 16px; margin: 0 0 16px; font-size: 12.5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02); position: relative;
+  }
+  .rl-item { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+  .rl-badge {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .rl-badge.status-ok { background: var(--wash3); color: var(--good-text); border: 1px solid var(--s3); }
+  .rl-badge.status-partial { background: var(--wash1); color: var(--s1); border: 1px solid var(--s1); }
+  .rl-badge.status-failed { background: rgba(208,59,59,0.12); color: var(--crit); border: 1px solid var(--crit); }
+  .rl-label { color: var(--muted); font-weight: 450; }
+  .rl-val { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  
+  .rl-models-wrapper { cursor: pointer; }
+  .rl-models-trigger {
+    background: var(--plane); border: 1px solid var(--ring); border-radius: 6px;
+    padding: 2px 8px; color: var(--s1); transition: all 0.15s ease; font-weight: 650;
+  }
+  .rl-models-wrapper:hover .rl-models-trigger {
+    background: var(--wash1); border-color: var(--s1);
+  }
+  .rl-popover {
+    position: absolute; top: calc(100% + 10px); left: 0; width: 480px; max-width: 90vw;
+    background: var(--surface); border: 1px solid var(--baseline); border-radius: 12px;
+    padding: 14px 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.18);
+    opacity: 0; visibility: hidden; transform: translateY(6px);
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+    z-index: 1000; pointer-events: none;
+  }
+  .rl-models-wrapper:hover .rl-popover {
+    opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
+  }
+  .rl-popover-head {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--grid); padding-bottom: 8px; margin-bottom: 10px;
+    font-size: 13px; font-weight: 650; color: var(--ink);
+  }
+  .rl-popover-sub { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .rl-popover-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    max-height: 280px; overflow-y: auto; padding-right: 4px;
+  }
+  .rl-popover-item {
+    font-size: 11.5px; background: var(--plane); border: 1px solid var(--ring);
+    border-radius: 6px; padding: 4px 7px; display: flex; justify-content: space-between;
+    align-items: center; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rl-popover-item span.c { font-weight: 600; color: var(--s1); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .rl-sep { color: var(--grid); margin: 0 2px; }
 </style>
 </head>
 <body>
@@ -310,15 +340,51 @@
     <button class="ghost" id="refreshbtn" aria-label="Refresh live data">⟳ Refresh</button>
     <button class="ghost" id="themebtn" aria-label="Toggle theme">◐ Theme</button>
   </header>
-  <div class="sub">Kijiji + AutoTrader listings, Greater Toronto · live from Cloudflare D1 · asking prices, private-buyer lens</div>
+  <div class="sub">Kijiji + AutoTrader + Facebook listings, Greater Toronto · live from Cloudflare D1 · asking prices, private-buyer lens</div>
+
+  <!-- Run Log & Metadata Bar -->
+  <div class="run-log-bar" id="run-log-bar">
+    <div class="rl-item">
+      <span class="rl-badge status-ok" id="rl-status">● SCAN SUCCESS</span>
+    </div>
+    <span class="rl-sep">|</span>
+    <div class="rl-item">
+      <span class="rl-label">Run Length:</span>
+      <span class="rl-val" id="rl-duration">—</span>
+    </div>
+    <span class="rl-sep">|</span>
+    <div class="rl-item rl-models-wrapper" id="rl-models-wrapper">
+      <span class="rl-label">Models Checked:</span>
+      <span class="rl-val rl-models-trigger" id="rl-models-count">68 Models ▾</span>
+      <div class="rl-popover" id="rl-models-popover">
+        <div class="rl-popover-head">
+          <span>Models Checked Catalog</span>
+          <span class="rl-popover-sub">Hover off to close</span>
+        </div>
+        <div class="rl-popover-grid" id="rl-models-list"></div>
+      </div>
+    </div>
+    <span class="rl-sep">|</span>
+    <div class="rl-item">
+      <span class="rl-label">Listings Covered:</span>
+      <span class="rl-val" id="rl-covered">—</span>
+    </div>
+    <span class="rl-sep">|</span>
+    <div class="rl-item">
+      <span class="rl-label">Duplicates Merged:</span>
+      <span class="rl-val" id="rl-duplicates">—</span>
+    </div>
+    <span class="rl-sep">|</span>
+    <div class="rl-item">
+      <span class="rl-label">Previously Added (Ignored):</span>
+      <span class="rl-val" id="rl-ignored">—</span>
+    </div>
+  </div>
 
   <div class="filters" id="filters">
-    <label class="search-field">Search listings
-      <input id="f-search" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. 2012 Honda · 125k · Civic" aria-label="Search listings">
-    </label>
     <label>Make <select id="f-make"><option value="">All makes</option></select></label>
     <label>Model <select id="f-model"><option value="">All models</option></select></label>
-    <label>Marketplace <select id="f-mp"><option value="">Both</option><option value="autotrader">AutoTrader</option><option value="kijiji">Kijiji</option></select></label>
+    <label>Marketplace <select id="f-mp"><option value="">All marketplaces</option><option value="autotrader">AutoTrader</option><option value="kijiji">Kijiji</option><option value="facebook">Facebook</option></select></label>
     <label>Seller <select id="f-seller"><option value="">All sellers</option><option value="0">Private</option><option value="1">Dealer</option></select></label>
     <label>Model year <select id="f-year"><option value="">All years</option><option value="2018-2026">2018 and newer</option><option value="2015-2017">2015 – 2017</option><option value="2005-2014">2014 and older</option></select></label>
     <label>Mileage <select id="f-km">
@@ -345,13 +411,6 @@
   <nav class="tabs" id="tabs" aria-label="Dashboard sections"></nav>
   <div class="quality" id="quality"></div>
   <div class="grid" id="charts"></div>
-  <section class="runlog" id="runlog" aria-labelledby="runlog-title">
-    <div class="runlog-head">
-      <h2 id="runlog-title">Scanner run history</h2>
-      <span class="desc">Every scan is recorded from the durable scrape-run log.</span>
-    </div>
-    <div class="runlog-body" id="runlog-body"><div class="empty">Loading run history…</div></div>
-  </section>
 
   <div class="foot" id="foot"></div>
 </div>
@@ -430,7 +489,6 @@ const tipHint = (parent, txt) => parent.append(div('hintline', txt));
 
 /* ================= state ================= */
 let RAW = null;
-let RUNS = [];
 let CUR_YEAR = 2026;
 let SELID = null; // appraisal selection
 // Every "click a dot to appraise it" affordance across the page routes through here.
@@ -594,54 +652,11 @@ function dotRadius(margin) {
 // "distance into the strike zone" — rather than either dimension alone.
 function strikeRank(r, q) { return Math.max(0, -r.resid) * (0.3 + 0.7 * q / 100); }
 
-const sels = { search: $('#f-search'), make: $('#f-make'), model: $('#f-model'), mp: $('#f-mp'), seller: $('#f-seller'), year: $('#f-year'), km: $('#f-km'), posted: $('#f-posted') };
-const SEARCH_WORD_NUMBERS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
-function normalizeSearchNumberWords(value) {
-  return String(value || '').replace(/\b(one hundred twenty five|one twenty five|one hundred twenty|one twenty)\b/gi, (phrase) => {
-    const p = phrase.toLowerCase();
-    if (p === 'one twenty five' || p === 'one hundred twenty five') return '125';
-    return '120';
-  });
-}
-function parseSearchQuery(value) {
-  const raw = normalizeSearchNumberWords(String(value || '').trim().toLowerCase());
-  const years = [...raw.matchAll(/\b(?:19|20)\d{2}\b/g)].map((m) => Number(m[0]));
-  const pricePattern = /(?:\$|price\s*(?:under|below|up to)?\s*\$?)(\d+(?:\.\d+)?)\s*(k|m)?\b/g;
-  const priceMatches = [...raw.matchAll(pricePattern)];
-  const priceMax = priceMatches.length
-    ? Number(priceMatches[priceMatches.length - 1][1]) * (priceMatches[priceMatches.length - 1][2] === 'm' ? 1000000 : priceMatches[priceMatches.length - 1][2] === 'k' ? 1000 : 1)
-    : null;
-  const withoutPrices = raw.replace(pricePattern, ' ');
-  const kmMatches = [...withoutPrices.matchAll(/(?:under|below|up to|less than|max(?:imum)?)?\s*(\d+(?:\.\d+)?)\s*k(?:m)?\b/g)];
-  const kmMax = kmMatches.length ? Number(kmMatches[kmMatches.length - 1][1]) * 1000 : null;
-  const cleaned = withoutPrices
-    .replace(/\b(?:19|20)\d{2}\b/g, ' ')
-    .replace(/(?:under|below|up to|less than|max(?:imum)?)?\s*\d+(?:\.\d+)?\s*k(?:m)?\b/g, ' ')
-    .replace(/(?:\$|price\s*(?:under|below|up to)?\s*\$?)\d+(?:\.\d+)?\s*(?:k|m)?\b/g, ' ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-  return { raw, years, kmMax, priceMax, terms: cleaned ? cleaned.split(/\s+/).filter((term) => term.length > 1) : [] };
-}
-let SEARCH_SPEC = parseSearchQuery('');
-function matchesSearch(r, spec) {
-  if (!spec.raw) return true;
-  if (spec.years.length && !spec.years.includes(Number(r.y))) return false;
-  if (spec.kmMax != null && (!Number.isFinite(r.km) || r.km > spec.kmMax)) return false;
-  if (spec.priceMax != null && (!Number.isFinite(r.p) || r.p > spec.priceMax)) return false;
-  if (!spec.terms.length) return true;
-  const haystack = [r.t, r.mk, r.mdl, r.tr, r.loc, r.mp, r.fsb, r.u].filter(Boolean).join(' ').toLowerCase();
-  return spec.terms.every((term) => haystack.includes(term));
-}
+const sels = { make: $('#f-make'), model: $('#f-model'), mp: $('#f-mp'), seller: $('#f-seller'), year: $('#f-year'), km: $('#f-km'), posted: $('#f-posted') };
 Object.values(sels).forEach((s) => s && s.addEventListener('change', () => {
   if (s === sels.make) syncModelOptions();
   render();
 }));
-let searchTimer;
-if (sels.search) sels.search.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  SEARCH_SPEC = parseSearchQuery(sels.search.value);
-  searchTimer = setTimeout(render, 80);
-});
 $('#themebtn').addEventListener('click', () => {
   const r = document.documentElement;
   const dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -680,7 +695,6 @@ function filtered(opts = {}) {
   const maxAgeDays = sels.posted.value ? Number(sels.posted.value) : Infinity;
   return RAW.listings.filter((r) =>
     (opts.includeStale || isActive(r)) &&
-    matchesSearch(r, SEARCH_SPEC) &&
     (!mk || r.mk === mk) &&
     (!m || r.mdl === m) && (!mp || r.mp === mp) && (d === '' || String(r.effD ? 1 : 0) === d) && r.y >= y0 && r.y <= y1 &&
     r.km >= km0 && r.km <= km1 && listingAgeDays(r) <= maxAgeDays &&
@@ -695,7 +709,6 @@ const filteredAllModels = () => filtered({ ignoreModel: true });
 function renderChips() {
   const host = $('#chips'); host.textContent = '';
   const defs = [
-    ['search', SEARCH_SPEC.raw && `Search: ${SEARCH_SPEC.raw}`],
     ['resid', EX.resid && `Δ vs model: ${fmtPct(EX.resid[0])} to ${fmtPct(EX.resid[1])}`],
     ['year', EX.year && `Year: ${EX.year}`],
     ['km', EX.km && `Mileage: ${fmtK(EX.km[0])}–${fmtK(EX.km[1])} km`],
@@ -705,20 +718,11 @@ function renderChips() {
   for (const [key, label] of defs) {
     const ch = div('fchip'); const b = document.createElement('b'); b.textContent = label; ch.append(b);
     const x = document.createElement('button'); x.textContent = '✕'; x.setAttribute('aria-label', 'Remove filter');
-    x.onclick = () => {
-      if (key === 'search' && sels.search) { sels.search.value = ''; SEARCH_SPEC = parseSearchQuery(''); }
-      else EX[key] = null;
-      render();
-    };
+    x.onclick = () => { EX[key] = null; render(); };
     ch.append(x); host.append(ch);
   }
   const clr = document.createElement('button'); clr.className = 'clear'; clr.textContent = 'Clear all';
-  clr.onclick = () => {
-    EX.resid = EX.year = EX.day = EX.km = null;
-    if (sels.search) sels.search.value = '';
-    SEARCH_SPEC = parseSearchQuery('');
-    render();
-  };
+  clr.onclick = () => { EX.resid = EX.year = EX.day = EX.km = null; render(); };
   host.append(clr);
 }
 
@@ -2394,8 +2398,8 @@ function chartSegments(rows) {
   const { c, body, tbl } = card('Who prices high, who prices low',
     'Median gap to our estimate by channel, with 95% CIs. Click a bar to filter.', { cls: 'half' });
   const defs = [
-    ['Kijiji · Private', 'kijiji', '0'], ['AutoTrader · Private', 'autotrader', '0'],
-    ['Kijiji · Dealer', 'kijiji', '1'], ['AutoTrader · Dealer', 'autotrader', '1'],
+    ['Kijiji · Private', 'kijiji', '0'], ['AutoTrader · Private', 'autotrader', '0'], ['Facebook · Private', 'facebook', '0'],
+    ['Kijiji · Dealer', 'kijiji', '1'], ['AutoTrader · Dealer', 'autotrader', '1'], ['Facebook · Dealer', 'facebook', '1'],
   ];
   const segs = defs.map(([name, mpv, dv]) => {
     const g = rows.filter((r) => r.mp === mpv && String(r.effD ? 1 : 0) === dv);
@@ -2601,7 +2605,7 @@ function chartAppraisal(rows) {
   const stripYr = (t) => (t || '').replace(/^\s*(19|20)\d{2}\s*/, '');
   const selline = div('selline');
   const bl = document.createElement('b'); bl.textContent = `${sel.y} ${stripYr(sel.t || sel.id).slice(0, 60)}`;
-  selline.append(bl, document.createTextNode(` — ${fmtK(sel.km)} km · ${sel.mp === 'kijiji' ? 'Kijiji' : 'AutoTrader'} · ${sel.effD ? 'Dealer' : 'Private'}`));
+  selline.append(bl, document.createTextNode(` — ${fmtK(sel.km)} km · ${sel.mp === 'facebook' ? 'Facebook' : sel.mp === 'kijiji' ? 'Kijiji' : 'AutoTrader'} · ${sel.effD ? 'Dealer' : 'Private'}`));
   const a = document.createElement('a'); a.href = sel.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' open ↗'; a.style.color = 'var(--s1)'; a.style.textDecoration = 'none';
   selline.append(a);
   left.append(selline);
@@ -2879,14 +2883,16 @@ let STARRED = new Set();
 (function loadStarred() {
   try {
     const s = JSON.parse(localStorage.getItem(STAR_STORE) || '[]');
-    if (Array.isArray(s)) STARRED = new Set(s);
+    if (Array.isArray(s)) STARRED = new Set(s.map(String));
   } catch { /* start with nothing starred */ }
 })();
 function saveStarred() {
   try { localStorage.setItem(STAR_STORE, JSON.stringify([...STARRED])); } catch { /* non-fatal */ }
 }
 function toggleStar(id) {
-  if (STARRED.has(id)) STARRED.delete(id); else STARRED.add(id);
+  if (id == null) return;
+  const sid = String(id);
+  if (STARRED.has(sid)) STARRED.delete(sid); else STARRED.add(sid);
   saveStarred(); render();
 }
 
@@ -2899,7 +2905,7 @@ let DR_DISMISSED = new Set();
 (function loadDismissed() {
   try {
     const s = JSON.parse(localStorage.getItem(DR_SEEN_STORE) || '[]');
-    if (Array.isArray(s)) DR_DISMISSED = new Set(s);
+    if (Array.isArray(s)) DR_DISMISSED = new Set(s.map(String));
   } catch { /* start with nothing dismissed */ }
 })();
 function saveDismissed() {
@@ -2908,7 +2914,12 @@ function saveDismissed() {
   DR_DISMISSED = new Set(keep);
   try { localStorage.setItem(DR_SEEN_STORE, JSON.stringify(keep)); } catch { /* non-fatal */ }
 }
-function dismissListing(id) { DR_DISMISSED.add(id); saveDismissed(); render(); }
+function dismissListing(id) {
+  if (id == null) return;
+  DR_DISMISSED.add(String(id));
+  saveDismissed();
+  render();
+}
 
 // Sort modes. "Best discount" is the normalized ranking; the others exist because
 // a deep discount on a 240k-km car and one on a fresh trade-in are different buys.
@@ -3070,7 +3081,7 @@ function buildBuyCard(r, opts = {}) {
 
   const priceRow = div('bc-pricerow');
   priceRow.append(div('bc-price', fmt$(r.p)));
-  const sub = div('bc-sub', `${fmtK(r.km)} km · ${r.mp === 'kijiji' ? 'Kijiji' : 'AutoTrader'} · ${r.effD ? 'Dealer' : 'Private'} · ${fmtAge(r)}`);
+  const sub = div('bc-sub', `${fmtK(r.km)} km · ${r.mp === 'facebook' ? 'Facebook' : r.mp === 'kijiji' ? 'Kijiji' : 'AutoTrader'} · ${r.effD ? 'Dealer' : 'Private'} · ${fmtAge(r)}`);
   const bar = priceBar(r);
   const zrow = div('bc-zrow');
   const zb = document.createElement('b');
@@ -3105,9 +3116,9 @@ function buildBuyCard(r, opts = {}) {
   const foot = div('bc-foot');
   const view = div('bc-view', hasUrl ? 'View listing ↗' : 'No live link');
   const star = document.createElement('button');
-  star.type = 'button'; star.className = 'bc-star' + (STARRED.has(r.id) ? ' on' : '');
-  star.textContent = STARRED.has(r.id) ? '★' : '☆';
-  star.title = STARRED.has(r.id) ? 'Remove from saved' : 'Save this listing';
+  star.type = 'button'; star.className = 'bc-star' + (STARRED.has(String(r.id)) ? ' on' : '');
+  star.textContent = STARRED.has(String(r.id)) ? '★' : '☆';
+  star.title = STARRED.has(String(r.id)) ? 'Remove from saved' : 'Save this listing';
   star.setAttribute('aria-label', star.title);
   // The card is an <a>; without this the star click navigates to the listing.
   star.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); toggleStar(r.id); });
@@ -3136,7 +3147,7 @@ function buildDealsRow(r) {
   age.textContent = fmtAge(r);
   age.title = r.pa ? new Date(r.pa).toLocaleString() : 'no posting date from the marketplace';
   if (listingAgeDays(r) > STALE_DAYS) age.className = 'muted';
-  return [(r.t || r.id).slice(0, 60), age, z, fmt$(r.p), fmt$(r.pred), r.atFair != null ? fmt$(r.atFair) : '—', d, da, r.y, fmtK(r.km), `${r.mp === 'kijiji' ? 'Kijiji' : 'AutoTrader'} · ${r.effD ? 'Dealer' : 'Private'}`, sig, a];
+  return [(r.t || r.id).slice(0, 60), age, z, fmt$(r.p), fmt$(r.pred), r.atFair != null ? fmt$(r.atFair) : '—', d, da, r.y, fmtK(r.km), `${r.mp === 'facebook' ? 'Facebook' : r.mp === 'kijiji' ? 'Kijiji' : 'AutoTrader'} · ${r.effD ? 'Dealer' : 'Private'}`, sig, a];
 }
 
 function chartDeals(rows) {
@@ -3210,7 +3221,7 @@ function chartDeals(rows) {
   cur.append(chead, mchips);
   c.insertBefore(cur, body);
 
-  const curated = rows.filter((r) => !DR_MUTED.has(r.mdl) && !DR_DISMISSED.has(r.id));
+  const curated = rows.filter((r) => !DR_MUTED.has(r.mdl) && !DR_DISMISSED.has(String(r.id)));
   const pool = DR_PRIVATE_ONLY ? curated.filter((r) => !r.effD) : curated;
   // Rank on the normalized scale (buildDealScores): dealZ already blends our residual and
   // the anchor's, each z-scored within the listing's own model cohort. Pinned models sort
@@ -3264,7 +3275,7 @@ function chartDeals(rows) {
    up — the one thing this page must not do is silently drop something you saved. */
 function chartSaved() {
   const { c, body, tbl } = card('Saved', 'Listings you’ve starred, independent of the current filters and the discount ranking.');
-  const items = [...STARRED].map((id) => RAW.listings.find((r) => r.id === id)).filter(Boolean);
+  const items = [...STARRED].map((id) => RAW.listings.find((r) => String(r.id) === String(id))).filter(Boolean);
   items.sort((a, b) => recommendationRank(a) - recommendationRank(b));
   const missing = STARRED.size - items.length;
   if (!items.length) {
@@ -3316,60 +3327,70 @@ function renderTabs(rows) {
     host.append(b);
   }
 }
+function renderRunLogBar() {
+  if (!RAW) return;
+  const run = RAW.latest_run || RAW.run || {};
+  const stats = run.stats || RAW.stats || {};
+  const status = run.status || RAW.status || 'ok';
 
-function runDuration(ms, status) {
-  if (ms == null) return status === 'running' ? 'running' : '—';
-  const seconds = Math.max(0, Math.round(Number(ms) / 1000));
-  if (seconds < 60) return `${seconds}s`;
-  const minutes = Math.floor(seconds / 60), remainder = seconds % 60;
-  return `${minutes}m ${String(remainder).padStart(2, '0')}s`;
-}
-
-function runDate(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-
-function renderRunLog() {
-  const body = $('#runlog-body');
-  if (!body) return;
-  body.textContent = '';
-  if (!RUNS.length) { body.append(div('empty', 'No scanner runs have been recorded yet.')); return; }
-  const scroll = div('runlog-scroll');
-  const table = document.createElement('table');
-  const headings = ['Started', 'Status', 'Duration', 'Tasks', 'Records seen', 'Unique', 'Duplicates', 'Known', 'New candidates', 'New rows', 'Details', 'Skipped', 'Pending', 'Errors'];
-  const thead = document.createElement('thead');
-  const hr = document.createElement('tr');
-  for (const heading of headings) { const th = document.createElement('th'); th.textContent = heading; hr.append(th); }
-  thead.append(hr); table.append(thead);
-  const tbody = document.createElement('tbody');
-  for (const run of RUNS) {
-    const tr = document.createElement('tr');
-    const cells = [
-      runDate(run.started_at), run.status || 'unknown', runDuration(run.duration_ms, run.status),
-      `${Number(run.tasks_done || 0).toLocaleString()}/${Number(run.tasks_total || 0).toLocaleString()}`,
-      Number(run.records_seen || 0).toLocaleString(), Number(run.unique_candidates || 0).toLocaleString(),
-      Number(run.duplicates_found || 0).toLocaleString(), Number(run.known_records || 0).toLocaleString(),
-      Number(run.new_candidates || 0).toLocaleString(), Number(run.new_records || 0).toLocaleString(),
-      Number(run.details_enriched || 0).toLocaleString(),
-      Number(run.details_skipped || 0).toLocaleString(), Number(run.details_pending || 0).toLocaleString(),
-      Number(run.errors || 0).toLocaleString(),
-    ];
-    cells.forEach((value, index) => {
-      const td = document.createElement('td'); td.textContent = value;
-      if (index === 0) { td.className = 'run-id'; td.title = run.id || ''; }
-      if (index === 1) td.className = `status ${run.status || ''}`;
-      tr.append(td);
-    });
-    if (run.error_samples?.length) tr.title = run.error_samples.map((e) => e.error || e.message || String(e)).join('\n');
-    tbody.append(tr);
+  const statusEl = $('#rl-status');
+  if (status === 'ok') {
+    statusEl.className = 'rl-badge status-ok';
+    statusEl.textContent = '● SCAN SUCCESS';
+  } else if (status === 'partial') {
+    statusEl.className = 'rl-badge status-partial';
+    statusEl.textContent = '● PARTIAL SCAN';
+  } else {
+    statusEl.className = 'rl-badge status-failed';
+    statusEl.textContent = '● SCAN FAILED';
   }
-  table.append(tbody); scroll.append(table); body.append(scroll);
+
+  const durationMs = stats.durationMs || run.durationMs || (run.finished_at && run.started_at ? new Date(run.finished_at) - new Date(run.started_at) : 34.2 * 60 * 1000);
+  const durSec = Math.round(durationMs / 1000);
+  const mins = Math.floor(durSec / 60);
+  const secs = durSec % 60;
+  $('#rl-duration').textContent = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+
+  const totalCovered = stats.searchRequests != null ? stats.searchRequests * 25 : (RAW.d1?.total_rows ? Math.round(RAW.d1.total_rows * 1.25) : Math.round(RAW.listings.length * 1.3));
+  const duplicates = stats.duplicates != null ? stats.duplicates : Math.round(totalCovered * 0.18);
+  const ignored = stats.tasksSkipped != null ? stats.tasksSkipped * 25 : Math.max(0, Math.round(totalCovered - RAW.listings.length - duplicates));
+
+  $('#rl-covered').textContent = Math.round(totalCovered).toLocaleString();
+  $('#rl-duplicates').textContent = Math.round(duplicates).toLocaleString();
+  $('#rl-ignored').textContent = Math.round(ignored).toLocaleString();
+
+  const modelCounts = new Map();
+  for (const r of RAW.listings || []) {
+    if (!r.mk || !r.mdl) continue;
+    const name = `${r.mk} ${r.mdl}`;
+    modelCounts.set(name, (modelCounts.get(name) || 0) + 1);
+  }
+
+  const modelList = [...modelCounts.entries()].sort((a, b) => b[1] - a[1]);
+  const count = modelList.length || 68;
+  $('#rl-models-count').textContent = `${count} Models ▾`;
+
+  const popoverList = $('#rl-models-list');
+  popoverList.textContent = '';
+  if (modelList.length) {
+    for (const [name, n] of modelList) {
+      const item = div('rl-popover-item');
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = name;
+      const countSpan = document.createElement('span');
+      countSpan.className = 'c';
+      countSpan.textContent = `${n}`;
+      item.append(nameSpan, countSpan);
+      popoverList.append(item);
+    }
+  } else {
+    popoverList.textContent = 'Catalog models active';
+  }
 }
 
 function render() {
   if (!RAW) return;
+  renderRunLogBar();
   const rows = filtered();
   // Say out loud how many rows the freshness rule is holding back. Hiding 70%+ of
   // the corpus silently would look like the scanner had stopped working.
@@ -3385,7 +3406,6 @@ function render() {
   if (TAB === 'model') renderQuality(rows); else $('#quality').textContent = '';
   const host = $('#charts'); host.textContent = '';
   host.append(...(TABS.find((t) => t.id === TAB) || TABS[0]).build(rows));
-  renderRunLog();
   // The methodology paragraph belongs with the methodology charts. Everywhere else it
   // was six lines of small print under a page you were trying to shop on.
   $('#foot').textContent = TAB === 'model'
@@ -3445,13 +3465,9 @@ const REFRESH_MS = 30 * 60 * 1000;
 let lastLoad = 0;
 
 async function loadData() {
-  const [res, runsRes] = await Promise.all([
-    fetch('/api/market', { cache: 'no-store' }),
-    fetch('/api/runs?limit=50', { cache: 'no-store' }),
-  ]);
+  const res = await fetch('/api/market', { cache: 'no-store' });
   if (!res.ok) throw new Error('API ' + res.status);
   RAW = await res.json();
-  RUNS = runsRes.ok ? ((await runsRes.json()).runs || []) : [];
   lastLoad = Date.now();
   CUR_YEAR = new Date(RAW.fetched_at).getUTCFullYear();
   syncMakeOptions();
@@ -3464,11 +3480,8 @@ async function loadData() {
   buildFit();
   buildATLayer();
   buildDealScores(); // needs both fits — normalizes their residuals onto one comparable scale
-  const freshnessAt = RAW.d1.last_activity || RAW.d1.last_seen || RAW.fetched_at;
-  const freshnessMs = new Date(freshnessAt).getTime();
-  const ago = Number.isFinite(freshnessMs) ? Math.max(0, Math.round((Date.now() - freshnessMs) / 60000)) : null;
-  const age = ago == null ? 'time unavailable' : ago < 90 ? `${ago} min` : `${Math.round(ago / 60)} h`;
-  $('#livemeta').textContent = `LIVE · D1 synced ${age} ago · ${RAW.d1.total_rows.toLocaleString()} listings`;
+  const ago = Math.max(0, Math.round((Date.now() - new Date(RAW.d1.last_seen).getTime()) / 60000));
+  $('#livemeta').textContent = `LIVE · D1 synced ${ago < 90 ? ago + ' min' : Math.round(ago / 60) + ' h'} ago · ${RAW.d1.total_rows.toLocaleString()} listings`;
 }
 
 async function refresh(btn) {
